@@ -1,6 +1,7 @@
 {
   "name": "Hesap Makinesi",
   "short_name": "Hesap",
+  "description": "Basit ve hızlı hesap makinesi uygulaması",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
