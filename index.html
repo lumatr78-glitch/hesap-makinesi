@@ -79,7 +79,7 @@
       <button onclick="addVal('1')">1</button>
       <button onclick="addVal('2')">2</button>
       <button onclick="addVal('3')">3</button>
-      <button onclick="addVal('.')">.</button>
+      <button class="op" onclick="addVal('.')">.</button>
 
       <button onclick="addVal('0')">0</button>
       <button class="eq" onclick="calculate()">=</button>
@@ -119,6 +119,12 @@
         current = "Hata";
       }
       updateDisplay();
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js");
+      });
     }
   </script>
 </body>
