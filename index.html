@@ -1,41 +1,125 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Hesap Makinesi</title>
+  <meta name="theme-color" content="#1e1e2e">
+  <link rel="manifest" href="./manifest.json">
   <style>
-    body { font-family: system-ui, sans-serif; display: grid; place-items: center; min-height: 100vh; margin: 0; background: #111; color: #fff; }
-    .box { width: 280px; background: #1e1e1e; padding: 16px; border-radius: 14px; }
-    #ekran { width: 100%; box-sizing: border-box; font-size: 28px; text-align: right; padding: 12px; margin-bottom: 12px; border: 0; border-radius: 8px; background: #000; color: #0f0; }
-    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    button { font-size: 20px; padding: 14px; border: 0; border-radius: 8px; background: #333; color: #fff; cursor: pointer; }
-    button.op { background: #ff9500; }
-    button.eq { background: #2e7d32; grid-column: span 2; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #1e1e2e;
+      font-family: system-ui, -apple-system, sans-serif;
+      padding: 16px;
+    }
+    .calc {
+      width: 100%;
+      max-width: 340px;
+      background: #2b2b3d;
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+    .display {
+      width: 100%;
+      background: #181824;
+      color: #4ade80;
+      font-size: 2.2rem;
+      text-align: right;
+      padding: 14px 12px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 16px 8px;
+      font-size: 1.2rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: #3b3b52;
+      color: #fff;
+    }
+    button.op { background: #f59e0b; color: #111; }
+    button.eq { background: #22c55e; color: #111; grid-column: span 2; }
+    button.clear { background: #ef4444; color: #fff; }
   </style>
 </head>
 <body>
-  <div class="box">
-    <input id="ekran" value="0" readonly />
+  <div class="calc">
+    <div id="display" class="display">0</div>
     <div class="grid">
-      <button onclick="temizle()">C</button><button onclick="ekle('/')" class="op">/</button><button onclick="ekle('*')" class="op">*</button><button onclick="sil()">⌫</button>
-      <button onclick="ekle('7')">7</button><button onclick="ekle('8')">8</button><button onclick="ekle('9')">9</button><button onclick="ekle('-')" class="op">-</button>
-      <button onclick="ekle('4')">4</button><button onclick="ekle('5')">5</button><button onclick="ekle('6')">6</button><button onclick="ekle('+')" class="op">+</button>
-      <button onclick="ekle('1')">1</button><button onclick="ekle('2')">2</button><button onclick="ekle('3')">3</button><button onclick="hesapla()" class="eq">=</button>
-      <button onclick="ekle('0')" style="grid-column: span 2;">0</button><button onclick="ekle('.')">.</button>
+      <button class="clear" onclick="clearAll()">C</button>
+      <button class="op" onclick="addVal('/')">/</button>
+      <button class="op" onclick="addVal('*')">*</button>
+      <button class="op" onclick="backspace()">⌫</button>
+
+      <button onclick="addVal('7')">7</button>
+      <button onclick="addVal('8')">8</button>
+      <button onclick="addVal('9')">9</button>
+      <button class="op" onclick="addVal('-')">-</button>
+
+      <button onclick="addVal('4')">4</button>
+      <button onclick="addVal('5')">5</button>
+      <button onclick="addVal('6')">6</button>
+      <button class="op" onclick="addVal('+')">+</button>
+
+      <button onclick="addVal('1')">1</button>
+      <button onclick="addVal('2')">2</button>
+      <button onclick="addVal('3')">3</button>
+      <button onclick="addVal('.')">.</button>
+
+      <button onclick="addVal('0')">0</button>
+      <button class="eq" onclick="calculate()">=</button>
     </div>
   </div>
+
   <script>
-    const ekran = document.getElementById("ekran");
-    const ekle = v => ekran.value = ekran.value === "0" && v !== "." ? v : ekran.value + v;
-    const temizle = () => ekran.value = "0";
-    const sil = () => ekran.value = ekran.value.length > 1 ? ekran.value.slice(0, -1) : "0";
-    const hesapla = () => {
+    const display = document.getElementById("display");
+    let current = "0";
+
+    function updateDisplay() {
+      display.textContent = current;
+    }
+
+    function addVal(val) {
+      if (current === "0" && val !== ".") current = val;
+      else current += val;
+      updateDisplay();
+    }
+
+    function clearAll() {
+      current = "0";
+      updateDisplay();
+    }
+
+    function backspace() {
+      current = current.length > 1 ? current.slice(0, -1) : "0";
+      updateDisplay();
+    }
+
+    function calculate() {
       try {
-        if (!/^[0-9+\-*/.() ]+$/.test(ekran.value)) throw new Error();
-        ekran.value = String(Function('"use strict";return (' + ekran.value + ')')());
-      } catch { ekran.value = "Hata"; }
-    };
+        const clean = current.replace(/[^0-9+\-*/.]/g, "");
+        const result = Function('"use strict"; return (' + clean + ")")();
+        current = Number.isFinite(result) ? String(result) : "Hata";
+      } catch {
+        current = "Hata";
+      }
+      updateDisplay();
+    }
   </script>
 </body>
 </html>
